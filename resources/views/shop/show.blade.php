@@ -4,7 +4,7 @@
 <div class="row g-5">
     <div class="col-md-5"><img src="{{ $product->image_url }}" class="img-fluid rounded-4" alt="{{ $product->name }}"></div>
     <div class="col-md-7">
-        <small class="text-muted">{{ $product->category->name }}</small>
+        <small class="text-muted">{{ __($product->category->name) }}</small>
         <h2>{{ $product->name }}</h2>
         <p class="mb-1">
             @if($product->reviews->count())

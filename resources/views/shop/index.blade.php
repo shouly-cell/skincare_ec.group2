@@ -7,7 +7,7 @@
         <select name="category" class="form-select" onchange="this.form.submit()">
             <option value="">{{ __('All categories') }}</option>
             @foreach($categories as $c)
-                <option value="{{ $c->slug }}" @selected(request('category') == $c->slug)>{{ $c->name }}</option>
+                <option value="{{ $c->slug }}" @selected(request('category') == $c->slug)>{{ __($c->name) }}</option>
             @endforeach
         </select>
     </div>
@@ -19,8 +19,8 @@
             @endforeach
         </select>
     </div>
-    <div class="col-md-4"><input class="form-control" name="q" placeholder="{{ __('Search...') }}" value="{{ request('q') }}"></div>
-    <div class="col-md-2"><button class="btn btn-brand w-100">{{ __('Filter') }}</button></div>
+    {{-- <div class="col-md-4"><input class="form-control" name="q" placeholder="{{ __('Search...') }}" value="{{ request('q') }}"></div> --}}
+    <div class="col-md-2 ms-md-3"><button class="btn btn-brand w-100">{{ __('Filter') }}</button></div>
 </form>
 
 <div class="row g-4">

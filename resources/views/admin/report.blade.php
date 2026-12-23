@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('Event Report'))
 @section('content')
-<h3 class="mb-4">{{ __('Event report (business questions)') }}</h3>
+<h3 class="mb-4">{{ __('Event report') }}</h3>
 @if($errors->has('payment'))
     <div class="alert alert-danger">{{ $errors->first('payment') }}</div>
 @endif
@@ -13,6 +13,7 @@
     <div class="col-md-3"><div class="card p-3"><small class="text-muted">{{ __('Quiz users conversion') }}</small><h4>{{ $quizRate }}%</h4></div></div>
 </div>
 
+<section id="report-questions" class="collapse report-function" style="scroll-margin-top: 6rem" tabindex="-1">
 <div class="row g-4">
     <div class="col-md-6">
         <div class="card p-3">
@@ -25,6 +26,13 @@
                     <div class="progress"><div class="progress-bar" style="width: {{ round($n / $first * 100) }}%; background: var(--brand)"></div></div>
                 </div>
             @endforeach
+        </div>
+        <div class="card p-3 mt-4">
+            <h6>{{ __('Q3. What skin types do visitors have? (quiz)') }}</h6>
+            <table class="table table-sm mb-0"><tbody>
+                @forelse($skinTypes as $s)<tr><td>{{ __(ucfirst($s->skin_type)) }}</td><td class="text-end">{{ $s->total }}</td></tr>
+                @empty <tr><td class="text-muted">{{ __('No quiz data yet') }}</td></tr> @endforelse
+            </tbody></table>
         </div>
     </div>
 
@@ -41,27 +49,44 @@
         </div>
     </div>
 
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h6>{{ __('Q3. What skin types do visitors have? (quiz)') }}</h6>
-            <table class="table table-sm mb-0"><tbody>
-                @forelse($skinTypes as $s)<tr><td>{{ __(ucfirst($s->skin_type)) }}</td><td class="text-end">{{ $s->total }}</td></tr>
-                @empty <tr><td class="text-muted">{{ __('No quiz data yet') }}</td></tr> @endforelse
-            </tbody></table>
-        </div>
-    </div>
-
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h6>{{ __('Recent orders') }}</h6>
-            <table class="table table-sm mb-0"><tbody>
-                @foreach($recent as $o)
-                    <tr><td>#{{ $o->id }}</td><td>{{ $o->user->name }}</td><td>${{ number_format($o->total, 2) }}</td><td>{{ $o->created_at->diffForHumans() }}</td></tr>
-                @endforeach
-            </tbody></table>
-        </div>
-    </div>
 </div>
+</section>
+
+<section id="orders-payments" class="collapse report-function mt-4" style="scroll-margin-top: 6rem" tabindex="-1">
+    <div class="card p-3">
+        <h5>{{ __('Recent orders') }}</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ __('Order') }}</th>
+                        <th scope="col">{{ __('Customer') }}</th>
+                        <th scope="col">{{ __('Phone') }}</th>
+                        <th scope="col">{{ __('Location') }}</th>
+                        <th scope="col">{{ __('Total') }}</th>
+                        <th scope="col">{{ __('Placed') }}</th>
+                        <th scope="col">{{ __('Actions') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($recent as $o)
+                        <tr>
+                            <th scope="row">#{{ $o->id }}</th>
+                            <td>{{ $o->name }}</td>
+                            <td>{{ $o->phone }}</td>
+                            <td>{{ $o->address }}</td>
+                            <td>${{ number_format($o->total, 2) }}</td>
+                            <td class="text-nowrap">{{ $o->created_at->diffForHumans() }}</td>
+                            <td class="text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" href="tel:{{ preg_replace('/[^0-9+]/', '', $o->phone) }}">{{ __('Call') }}</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($o->address) }}" target="_blank" rel="noopener noreferrer">{{ __('Directions') }}</a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
 
 <section class="card p-3 mt-4">
     <h5>{{ __('QR payments awaiting verification') }}</h5>
@@ -92,8 +117,32 @@
         <p class="text-muted mb-0">{{ __('No QR payments are awaiting verification.') }}</p>
     @endforelse
 </section>
-
-<hr class="my-5">
+</section>
+<style>
+    .report-action { min-width: 220px; justify-content: flex-start; }
+</style>
+<div class="d-flex flex-column align-items-start gap-2 mt-4 mb-4">
+    <button class="report-action btn btn-outline-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#add-product" aria-expanded="{{ $errors->any() ? 'true' : 'false' }}" aria-controls="add-product">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+        </svg>
+        <span>{{ __('Add product') }}</span>
+    </button>
+    <button class="report-action btn btn-outline-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#orders-payments" aria-expanded="false" aria-controls="orders-payments">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <path d="M2 10h20M6 15h3"></path>
+        </svg>
+        <span>{{ __('Orders & payments') }}</span>
+    </button>
+    <button class="report-action btn btn-outline-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#report-questions" aria-expanded="false" aria-controls="report-questions">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18M8 16v-5M13 16V7M18 16v-8"></path>
+        </svg>
+        <span>{{ __('Business questions') }}</span>
+    </button>
+</div>
+<div id="add-product" class="collapse report-function @if($errors->any()) show @endif" style="scroll-margin-top: 6rem" tabindex="-1">
 <h4 class="mb-3">{{ __('Product management') }}</h4>
 
 @if($errors->any())
@@ -116,7 +165,7 @@
             <label class="form-label">{{ __('Category') }}</label>
             <select name="category_id" class="form-select" required>
                 @foreach($categories as $category)
-                    <option value="{{ $category->id }}">{{ $category->name }}</option>
+                    <option value="{{ $category->id }}">{{ __($category->name) }}</option>
                 @endforeach
             </select>
         </div>
@@ -171,7 +220,7 @@
                         <td><img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="rounded" style="width:72px;height:72px;object-fit:cover"></td>
                         <td>
                             <b>{{ $product->name }}</b><br>
-                            <small class="text-muted">{{ $product->category->name }} · {{ __(':skin skin', ['skin' => __(ucfirst($product->skin_type))]) }}</small>
+                            <small class="text-muted">{{ __($product->category->name) }} · {{ __(':skin skin', ['skin' => __(ucfirst($product->skin_type))]) }}</small>
                         </td>
                         <td>${{ number_format($product->price, 2) }}</td>
                         <td>{{ $product->stock }}</td>
@@ -193,7 +242,7 @@
                                 <div class="col-md-2">
                                     <select name="category_id" class="form-select form-select-sm" required>
                                         @foreach($categories as $category)
-                                            <option value="{{ $category->id }}" @selected($product->category_id === $category->id)>{{ $category->name }}</option>
+                                            <option value="{{ $category->id }}" @selected($product->category_id === $category->id)>{{ __($category->name) }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -231,4 +280,18 @@
         </table>
     </div>
 </div>
+</div>
+<script>
+    document.querySelectorAll('.report-function').forEach(function (section) {
+        section.addEventListener('shown.bs.collapse', function (event) {
+            if (event.target !== section) return;
+
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            var focusTarget = section.querySelector('input:not([type="hidden"]), select, textarea, button, a[href]') || section;
+            window.requestAnimationFrame(function () {
+                focusTarget.focus({ preventScroll: true });
+            });
+        });
+    });
+</script>
 @endsection
